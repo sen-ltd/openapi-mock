@@ -185,3 +185,9 @@ Architecture:
 ## License
 
 MIT © 2026 SEN 合同会社
+
+<!-- sen-publish:links -->
+## Links
+
+- 📝 dev.to: https://dev.to/sendotltd/mocking-an-openapi-spec-from-scratch-in-600-lines-of-typescript-48h8
+<!-- /sen-publish:links -->
