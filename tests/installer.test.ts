@@ -113,6 +113,33 @@ describe('installer with simple.yaml and --validate', () => {
   });
 });
 
+describe('installer with xquik OpenAPI fixture', () => {
+  const spec = loadSpecFromFile(here('fixtures/xquik.yaml'));
+
+  it('GET search returns a paginated tweet response shape', async () => {
+    const app = createApp(spec, { validateRequests: true });
+    const res = await app.request('/api/v1/x/tweets/search?q=openapi&limit=20');
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      data: Array<{ id: string; text: string; authorUsername?: string }>;
+      nextCursor?: string;
+    };
+    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.data[0]?.id).toBe('1900000000000000000');
+    expect(body.data[0]?.text).toBe('OpenAPI fixtures keep examples realistic.');
+    expect(body.nextCursor).toBe('cursor-2');
+  });
+
+  it('GET search validates the required query parameter', async () => {
+    const app = createApp(spec, { validateRequests: true });
+    const res = await app.request('/api/v1/x/tweets/search');
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { error: string; details: Array<{ path: string }> };
+    expect(body.error).toMatch(/does not match/);
+    expect(body.details[0]?.path).toBe('query.q');
+  });
+});
+
 describe('dynamic mode varies across calls', () => {
   it('--dynamic returns different data between calls', async () => {
     // A spec whose schema has no `example` so the generator actually
